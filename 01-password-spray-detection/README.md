@@ -77,7 +77,7 @@ The `subStatus` field is the clearest indicator in the raw event. If I were writ
 
 **[ES]** · [EN](#01--password-spray-detection-lab)
 
-## De qué va esto
+## Sobre qué trata
 
 Un ataque de password spray prueba la misma contraseña contra muchas cuentas en lugar de atacar una sola cuenta con muchas contraseñas. Eso importa porque la mayoría de las políticas de bloqueo solo miran los fallos por cuenta individual — el spray pasa desapercibido donde la fuerza bruta dispara la alarma.
 
@@ -141,6 +141,8 @@ Compliance: PCI-DSS 10.2.4 / 10.2.5 · HIPAA 164.312.b · NIST AU.14 / AC.7
 
 ## Lo que me llevo
 
-El bloqueo por cuenta no para esto. La distribución es horizontal, no vertical, así que cada cuenta solo ve un intento fallido. La detección tiene que mirar entre cuentas, no solo en una.
+Lo que hace difícil de detectar el password spray es que, visto desde una sola cuenta, parece ruido normal. Un fallo de inicio de sesión no es nada — los usuarios se equivocan a diario con su contraseña. El ataque solo se vuelve visible cuando amplías el foco y miras el patrón entre cuentas: ocho usuarios distintos, mismo origen, misma ventana de dos minutos, todos fallando con el mismo código de error.
 
-El campo `subStatus` es el indicador más claro en el evento crudo. Si escribiera una regla Wazuh personalizada, usaría `0xC000006A` junto con un umbral de recuento sobre distintos valores de `targetUserName` en una ventana temporal.
+Por eso el campo subStatus importa más que el número de intentos. 0xC000006A significa que la contraseña era incorrecta pero el usuario sí existe — es decir, quien mandó esas peticiones ya sabía de antemano qué cuentas hay en el sistema. Eso no es un empleado con el teclado bloqueado. Es alguien que investigó antes de atacar.
+
+Si tuviera que escribir una regla de detección propia, buscaría cinco o más eventos 4625 en menos de 60 segundos donde subStatus sea 0xC000006A y aparezcan al menos tres valores distintos de targetUserName. Esa combinación no es una coincidencia.
